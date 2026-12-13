@@ -1,4 +1,5 @@
 FROM node:24-slim
+RUN apt-get update && apt-get -y upgrade && rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production
 WORKDIR /app
 COPY package.json package-lock.json ./
