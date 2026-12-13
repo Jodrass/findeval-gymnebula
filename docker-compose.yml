@@ -34,6 +34,9 @@ services:
       DB_NAME: gymnebula
       DB_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
+      DB_SSL_CA: /certs/mysql-ca.pem
+    volumes:
+      - ./deploy/db/mysql-ca.pem:/certs/mysql-ca.pem:ro
     networks: [backend, datos]
     depends_on:
       db:
