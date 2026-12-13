@@ -1,0 +1,13 @@
+[Unit]
+Description=Politica DOCKER-USER: solo 80/443 desde el exterior
+After=docker.service
+Requires=docker.service
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/docker-user-policy.sh
+
+[Install]
+WantedBy=multi-user.target
