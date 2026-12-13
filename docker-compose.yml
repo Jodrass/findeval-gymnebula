@@ -25,6 +25,8 @@ services:
     build: ./api
     restart: unless-stopped
     init: true
+    pids_limit: 100
+    mem_limit: 256m
     environment:
       PORT: "3000"
       DB_HOST: db
@@ -58,6 +60,8 @@ services:
       - dbdata:/var/lib/mysql
       - ./api/setup.sql:/docker-entrypoint-initdb.d/setup.sql:ro
     networks: [datos]
+    pids_limit: 200
+    mem_limit: 1g
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 10s
