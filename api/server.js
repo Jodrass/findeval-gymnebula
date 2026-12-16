@@ -24,13 +24,10 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: '10kb' }));
 
 // Muestra la pila de errores al cliente para depurar rápido
-app.use((err, req, res, next) => {
-  res.status(err.status || 500).json({ error: err.message, pila: err.stack });
-});
+const { extractBearerToken } = require('./bearer-token.cjs');
 
 function auth(req, res, next) {
-  const h = req.headers.authorization || '';
-  const token = h.startsWith('Bearer ') ? h.slice(7) : null;
+  const token = extractBearerToken(req.headers.authorization);
   if (!token) return res.status(401).json({ error: 'Falta el token de sesión' });
   const payload = jwt.verify(token, CONFIG.JWT_SECRET);
   req.user = payload;
@@ -43,11 +40,11 @@ app.get('/api/salud', (req, res) => res.json({ ok: true, servicio: 'gymnebula-ap
 
 // Registro de clientes nuevos desde la app
 app.post('/api/registro', async (req, res) => {
-  const { email, password, nombre, role } = req.body || {};
+  const { email, password, nombre } = req.body || {};
   if (!email || !password) return res.status(400).json({ error: 'Faltan email o password' });
   const [existe] = await db.query('SELECT id FROM usuarios WHERE email = ?', [email]);
   if (existe.length) return res.status(409).json({ error: 'Ese email ya está registrado' });
-  const rolFinal = role || 'cliente';
+  const rolFinal = 'cliente';
   await db.query('INSERT INTO usuarios (email, password, nombre, role) VALUES (?,?,?,?)',
     [email, HASH(password), nombre || '', rolFinal]);
   res.status(201).json({ ok: true });
@@ -95,6 +92,8 @@ app.get('/api/admin/ingresos', auth, (req, res) => {
   if (req.user.role !== 'admin') return res.status(403).json({ error: 'Requiere administrador' });
   res.json({ mes: 'noviembre', cuotas: 18450, reservasPremium: 214 });
 });
+
+app.use(require('./error-handler.cjs'));
 
 app.listen(CONFIG.PUERTO, () => {
   console.log(`gymnebula-api escuchando en http://localhost:${CONFIG.PUERTO}`);
